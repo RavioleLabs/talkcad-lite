@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalkCAD Lite</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#fff;color:#1f2933;font:14px/1.45 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{margin-bottom:12px}b{font-weight:780;font-size:19px;letter-spacing:-.7px}b span{font-size:10px;color:#b24b15;letter-spacing:1px}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:15px;align-items:center}
+#sheet{background:radial-gradient(#172c410f .7px, transparent 1px) #f7f7f3;background-size:12px 12px;border-radius:12px}
+svg{display:block;width:100%;margin:auto;max-height:300px}small,#status{font-size:12px;color:#425969}
+label{display:flex;justify-content:space-between;font-size:12px;align-items:center;gap:7px;margin-bottom:6px;max-width:330px}
+input,select,button{font:inherit;border:1px solid #d5dce1;padding:6px;border-radius:6px;background:white;color:#1e2833}input{width:89px}
+button{cursor:pointer;background:#172b3b;color:white;padding:8px 11px;font-weight:650;font-size:13px;border:0}
+button:disabled{opacity:.5}footer{margin-top:13px}#status{overflow-wrap:anywhere;max-width:65%}
+@media(max-width:500px){main{grid-template-columns:1fr}#fields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}label{flex-direction:column;align-items:flex-start;gap:2px}svg{max-height:176px}input{width:100%}}
+</style>
+<body><header><b>TalkCAD <span>LITE</span></b><small>mm · XY</small><select aria-label="Shape" id="shape"></select></header>
+<main><div id="sheet"></div><div id="fields"></div></main>
+<footer><span id="status">Preparing drawing…</span><button type="button" disabled id="open">Open in 3D ↗</button></footer>
+<script>/*PANEL*/</script></body></html>

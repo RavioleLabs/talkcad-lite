@@ -1,0 +1,41 @@
+name: Demande d’accès à TalkCAD / TalkCAD access request
+description: Demander une présentation ou un accès à la version complète de TalkCAD.
+title: "[Access] TalkCAD"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Cette demande est publique.** Choisis uniquement des catégories générales. Ne donne ni coordonnées, ni nom de client, ni fichier de conception, ni secret.
+        **This request is public.** Use only the general categories below. Do not include contact details, client names, files or confidential information.
+
+        RavioleLabs examines requests individually. Submitting a request does not grant access or create a subscription.
+  - type: dropdown
+    id: request
+    attributes:
+      label: Demande / Request
+      options:
+        - Présentation de TalkCAD / Product demo
+        - Évaluation individuelle / Individual evaluation
+        - Usage professionnel / Business use
+        - Intégration MCP / MCP integration
+    validations:
+      required: true
+  - type: dropdown
+    id: goal
+    attributes:
+      label: Besoin principal / Primary use
+      options:
+        - Modélisation de pièces / Part design
+        - Assemblages / Assemblies
+        - Échange de fichiers / File exchange
+        - Assistant de conception / Design assistant
+        - Enseignement / Education
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Confidentialité / Privacy
+      options:
+        - label: Je comprends que la demande est publique. / I understand the request is public.
+          required: true

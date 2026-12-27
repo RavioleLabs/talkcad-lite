@@ -1,0 +1,46 @@
+{
+  "name": "@raviolelabs/talkcad-lite",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RavioleLabs/talkcad-lite.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "bin": {
+    "talkcad-lite": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "LICENSE",
+    "README.md",
+    "docs",
+    "NOTICES.txt",
+    "examples"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "three": "0.188.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "esbuild": "0.28.2"
+  },
+  "description": "A local plate, flange and spacer editor with dimensioned drawings, CAD exports and interactive MCP tools.",
+  "exports": {
+    ".": "./src/part.mjs",
+    "./profile": "./src/profile.mjs",
+    "./mesh": "./src/mesh.mjs"
+  }
+}

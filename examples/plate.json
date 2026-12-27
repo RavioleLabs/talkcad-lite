@@ -1,0 +1,11 @@
+{
+  "kind": "plate",
+  "width": 120,
+  "height": 76,
+  "thickness": 8,
+  "corner": 9,
+  "bore": 32,
+  "holes": 4,
+  "holeDiameter": 6.5,
+  "inset": 12
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-session="">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7f8" />
+    <meta
+      name="description"
+      content="Design plates, flanges and spacers in your browser. Inspect dimensions and export SVG, DXF, STL and parametric JSON. Local MCP server included."
+    />
+    <title>TalkCAD Lite · Part designer</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><img src="mark.svg" alt="" width="34" height="34" /><b>TalkCAD</b><span>LITE</span></a
+      >
+      <div class="top-actions">
+        <button class="bare" id="share" data-i="link" data-tip="share"></button>
+        <button class="bare" id="lang">FR</button>
+        <button class="border" id="assistant" data-i="code"><i class="live" hidden></i>MCP</button>
+        <a
+          id="access"
+          href="https://github.com/RavioleLabs/talkcad-lite/issues/new?template=access.yml"
+          target="_blank"
+          rel="noopener"
+          class="dark"
+          ><span data-t="access">Request access</span><span class="arr">↗</span></a
+        >
+      </div>
+    </header>
+    <main>
+      <section class="workspace" aria-label="Drawing">
+        <div class="viewport">
+          <div id="view">
+            <canvas id="surface" tabindex="0" aria-label="3D"></canvas>
+            <div id="overlay"></div>
+          </div>
+          <div class="hud">
+            <div class="name"><span id="part-name"></span><small id="summary"></small></div>
+            <div class="tabs">
+              <button class="active" id="solid">3D</button><button id="plan" data-t="plan"></button>
+            </div>
+          </div>
+          <div class="tools">
+            <button id="dimensions" aria-pressed="true" data-i="ruler" data-tip="dimensions"></button>
+            <button id="wire" aria-pressed="false" data-i="wire" data-tip="wire"></button>
+            <span></span>
+            <button id="in" data-i="in" data-tip="in"></button>
+            <button id="out" data-i="out" data-tip="out"></button>
+            <button id="fit" data-i="fit" data-tip="fit"></button>
+          </div>
+          <div class="view-footer">
+            <div class="paints" id="paints"></div>
+            <span class="gesture" data-t="gesture"></span><span id="plane">XYZ</span>
+          </div>
+          <p role="status" id="toast" hidden></p>
+        </div>
+        <div class="stats">
+          <div><small data-t="volume">Volume</small><span id="volume"></span></div>
+          <div><small data-t="cutCount">Through holes</small><span id="cuts"></span></div>
+          <div><small data-t="gap">Minimum gap</small><span id="gap"></span></div>
+          <button id="inspect" data-t="inspect"></button>
+        </div>
+      </section>
+      <aside>
+        <div class="panel-top">
+          <h1 data-t="title">Part setup</h1>
+          <button id="undo" data-i="undo" class="bare" data-tip="undo"></button
+          ><button id="redo" data-i="redo" class="bare" data-tip="redo"></button>
+          <button id="open" class="bare" data-i="import" data-tip="import"></button
+          ><input id="input" type="file" accept=".json,application/json" hidden />
+        </div>
+        <div class="scroll">
+          <div id="templates"></div>
+          <div class="sub">
+            <h2 data-t="measurements"></h2>
+            <button class="reset" data-t="reset" id="reset"></button>
+          </div>
+          <div id="fields"></div>
+          <div id="warning" role="alert" hidden></div>
+          <div id="valid"><span>✓</span><span data-t="valid"></span></div>
+        </div>
+        <div class="bottom">
+          <button class="orange" id="export" data-i="export"><span data-t="export"></span></button>
+          <div class="links">
+            <a href="https://github.com/RavioleLabs/talkcad-lite" target="_blank" rel="noopener"
+              >GitHub ↗</a
+            ><button data-t="about" id="about"></button>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="dialog" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button class="bare" id="close" data-i="close" data-tip="close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>
