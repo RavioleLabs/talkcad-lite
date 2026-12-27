@@ -44,7 +44,7 @@ function inspect(p) {
 }
 export function makeServer(session = null) {
   const server = new McpServer(
-    { name: 'talkcad-lite', version: '1.1.0' },
+    { name: 'talkcad-lite', version: '1.1.1' },
     {
       instructions:
         'Only simple planar parts. First use talkcad_templates, specify millimetres and confirm which optional holes to keep. Exports are returned as text. Use the local editor for STL.',
@@ -83,7 +83,7 @@ export function makeServer(session = null) {
       fields,
       units: 'mm',
       guidance:
-        'Plate holes = 0, 2 or 4. Flange holes = 3–24 on a pitch circle. Bore = 0 for no center opening. Plate inset is measured to hole centers. Up to three decimal places.',
+        'Plate holes = 0, 2 or 4. Flange holes = 3 to 24 on a pitch circle. Bore = 0 for no center opening. Plate inset is measured to hole centers. Up to three decimal places.',
     }),
   );
   add(

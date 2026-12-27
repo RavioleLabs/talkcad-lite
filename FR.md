@@ -11,7 +11,7 @@ Le calcul et le rendu sont locaux. Le lien de partage contient les paramètres d
 Jev est facultatif. Pour l’essayer avec ta propre clé API TypeSafe, utilise Node.js 22 ou plus récent, npm et Git.
 
 ```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 web --jev
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 web --jev
 ```
 
 Saisis ta clé dans le Terminal. Elle reste masquée. Ouvre l’adresse affichée, clique sur **Décrire ma pièce à Jev** et donne les mesures en chiffres et en millimètres. Relis les cotes proposées avant de les appliquer.
@@ -23,7 +23,7 @@ Quand tu envoies ta demande, TypeSafe reçoit ta phrase et le nom de la forme. T
 Avec Node.js 22+, npm et Git, démarre la version locale.
 
 ```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 web
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 web
 ```
 
 Ouvre l’adresse affichée et clique sur **MCP**. Active le partage de la pièce, puis indique `http://127.0.0.1:7314/mcp` au client MCP en mode Streamable HTTP. Pendant le partage, les clients locaux peuvent lire et modifier la pièce. Chaque modification exige la dernière révision. Tu peux annuler un changement et désactiver le partage. Ferme le serveur avec Ctrl+C.

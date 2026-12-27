@@ -180,7 +180,7 @@ function draw(p) {
     (part.kind === 'plate' ? m.width + ' × ' + m.height : 'Ø' + m.width) + ' × ' + part.thickness + ' mm';
   $('volume').textContent = fmt(m.volumeMm3 / 1000) + ' cm³';
   $('cuts').textContent = m.holes;
-  $('gap').textContent = m.minGapMm == null ? '—' : fmt(m.minGapMm) + ' mm';
+  $('gap').textContent = m.minGapMm == null ? 'N/A' : fmt(m.minGapMm) + ' mm';
   for (const b of select('[data-template]'))
     b.setAttribute('aria-pressed', String(b.dataset.template === part.kind));
   mountFields(part);
@@ -305,7 +305,7 @@ function modal(type) {
       `<p>${t('metric')} · ${fmt(metrics.areaMm2)} mm²</p>`;
     html += snippet(textFile(value, 'json'));
   } else if (type === 'mcpTitle') {
-    const github = 'github:RavioleLabs/talkcad-lite#v1.1.0';
+    const github = 'github:RavioleLabs/talkcad-lite#v1.1.1';
     const mcp = JSON.stringify(
       { mcpServers: { 'talkcad-lite': { command: 'npx', args: ['--yes', github] } } },
       null,
@@ -430,7 +430,7 @@ async function start() {
     fmt,
     escape,
     apply,
-    command: snippet('npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 web --jev'),
+    command: snippet('npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 web --jev'),
     settled: () => serial,
     current: () => ({ version, value, valid, online }),
     modal: (html) => {

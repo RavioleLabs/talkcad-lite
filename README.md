@@ -18,7 +18,7 @@ The [web app](https://raviolelabs.github.io/talkcad-lite/) runs entirely in your
 For the local version, install Node.js 22+, npm and Git.
 
 ```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 web
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 web
 ```
 
 Open the address printed in the terminal. The editor keeps a single part in memory. Ctrl+C ends the session. No background service is installed.
@@ -28,7 +28,7 @@ Open the address printed in the terminal. The editor keeps a single part in memo
 The hosted editor includes a fixed example. To try your own request, start the local editor with Node.js 22+, npm and Git.
 
 ```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 web --jev
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 web --jev
 ```
 
 Enter **your own TypeSafe API key** at the hidden terminal prompt. Open the printed local URL and click **Describe a part with Jev**. Try “A 96 mm flange with 8 mounting holes of 8 mm and a thickness of 10 mm.” Check every proposed dimension, including retained values and defaults, before applying it. Enter measurements in millimetres using digits.
@@ -49,7 +49,7 @@ Add the following entry to the existing MCP configuration of a client with stdio
   "mcpServers": {
     "talkcad-lite": {
       "command": "npx",
-      "args": ["--yes", "github:RavioleLabs/talkcad-lite#v1.1.0"]
+      "args": ["--yes", "github:RavioleLabs/talkcad-lite#v1.1.1"]
     }
   }
 }
@@ -60,7 +60,7 @@ In a TOML-based Codex configuration, the equivalent is:
 ```toml
 [mcp_servers.talkcad_lite]
 command = "npx"
-args = ["--yes", "github:RavioleLabs/talkcad-lite#v1.1.0"]
+args = ["--yes", "github:RavioleLabs/talkcad-lite#v1.1.1"]
 ```
 
 > Design a flange 120 mm across, 8 mm thick, with a 40 mm center bore and six 7 mm holes on a 94 mm pitch circle. Show the plan and list the hole coordinates.
@@ -79,11 +79,11 @@ This is an opt-in, single-user loopback session. Any local client with access to
 ## CLI
 
 ```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 inspect flange --set holes=8
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 export plate --set width=140 --format dxf --out plate.dxf
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 export spacer --format stl --out spacer.stl
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 export plate --format json --out plate.json
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 export plate.json --format talkcad --out plate.talkcad.json
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 inspect flange --set holes=8
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export plate --set width=140 --format dxf --out plate.dxf
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export spacer --format stl --out spacer.stl
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export plate --format json --out plate.json
+npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export plate.json --format talkcad --out plate.talkcad.json
 ```
 
 A template name or Lite JSON file supplies the input. Existing files are never overwritten. The default plate has a center bore and four mounting holes. Set `bore=0` and `holes=0` for a blank plate.
@@ -92,10 +92,10 @@ A template name or Lite JSON file supplies the input. Existing files are never o
 
 | Field | Convention |
 | --- | --- |
-| `width`, `height` or `diameter` | Outside dimensions, 1–1,000 mm |
-| `thickness` | Extrusion along +Z, 0.1–500 mm |
+| `width`, `height` or `diameter` | Outside dimensions, 1 to 1,000 mm |
+| `thickness` | Extrusion along +Z, 0.1 to 500 mm |
 | `bore` | Center diameter. Zero omits the cut |
-| `holes` | 0, 2 or 4 plate mounting holes, or 3–24 equally spaced flange holes starting at +X |
+| `holes` | 0, 2 or 4 plate mounting holes, or 3 to 24 equally spaced flange holes starting at +X |
 | `inset` | Plate edge to hole center. Two holes sit on the horizontal centerline |
 | `holeDiameter`, `pitchDiameter` | Drill diameter and flange pitch circle diameter |
 | `corner` | Outer corner radius of the plate |

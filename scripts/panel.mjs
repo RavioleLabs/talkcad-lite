@@ -12,7 +12,9 @@ const result = await build({
   metafile: true,
 });
 const html = await readFile('ui/index.html', 'utf8');
-const script = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const script = result.outputFiles[0].text
+  .replace(/\\u201[34]/gu, (mark) => mark.endsWith('4') ? ',' : '-')
+  .replace(/<\/script/gi, '<\\/script');
 if (!html.includes('/*PANEL*/')) throw Error('Missing script placeholder');
 await writeFile(
   'src/panel.html',
