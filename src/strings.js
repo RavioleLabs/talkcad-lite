@@ -18,9 +18,9 @@ export const labels = {
   cutCount: ['Through holes', 'Perçages'],
   gap: ['Min. clearance', 'Écart minimal'],
   inspect: ['Coordinates ↗', 'Coordonnées ↗'],
-  valid: ['Valid geometry', 'Géométrie valide'],
+  valid: ['Valid geometry', 'Ces dimensions conviennent au dessin'],
   export: ['Export part', 'Exporter la pièce'],
-  about: ['Scope & licenses', 'Périmètre et licences'],
+  about: ['Scope & licenses', 'À propos de TalkCAD'],
   close: ['Close', 'Fermer'],
   plate: ['Plate', 'Plaque'],
   flange: ['Flange', 'Bride'],
@@ -29,7 +29,7 @@ export const labels = {
   height: ['Height', 'Hauteur'],
   thickness: ['Thickness', 'Épaisseur'],
   corner: ['Corner radius', 'Rayon des coins'],
-  bore: ['Center bore Ø', 'Alésage Ø'],
+  bore: ['Center bore Ø', 'Trou central Ø'],
   holes: ['Mounting holes', 'Trous de fixation'],
   holeDiameter: ['Hole Ø', 'Perçage Ø'],
   inset: ['Edge to center', 'Bord au centre'],
@@ -38,7 +38,7 @@ export const labels = {
   coords: ['Hole coordinates', 'Centres de perçage'],
   origin: [
     'The origin is at the profile center. Coordinates are in millimeters, with +Y up in plan view.',
-    'Origine au centre du profil. Les coordonnées sont en millimètres, avec +Y vers le haut en vue de dessus.',
+    'Les distances sont mesurées depuis le centre de la pièce, en millimètres. Sur le plan, X va vers la droite et Y vers le haut.',
   ],
   none: ['No holes in this part.', 'Aucun perçage.'],
   copies: ['Copy', 'Copier'],
@@ -46,9 +46,9 @@ export const labels = {
   mcpTitle: ['Connect an assistant', 'Connecter un assistant'],
   mcpIntro: [
     'Use Node.js 22+ and Git. Add this server to your MCP client to preview a new part, measure it or export a drawing. It runs locally without an API key.',
-    'Avec Node.js 22+ et Git, ajoute ce serveur à ton client MCP pour prévisualiser une pièce, la mesurer ou l’exporter. Il fonctionne en local sans clé API.',
+    'Pour laisser ton IA dessiner une pièce, ouvre ses réglages et ajoute cet outil dans la rubrique MCP. Il fonctionne en local sans clé API.',
   ],
-  localHeader: ['Edit together locally', 'Modifier la pièce avec un agent'],
+  localHeader: ['Edit together locally', 'Modifier la pièce avec ton IA'],
   localInfo: [
     'Start this command on your computer. Open the printed local URL and choose MCP to enable editing. The online gallery has no connection to your machine.',
     'Lance cette commande sur ton ordinateur. Ouvre l’adresse locale indiquée, puis active le partage dans MCP. Cette page publique ne se connecte pas à ton ordinateur.',
@@ -67,7 +67,7 @@ export const labels = {
   ],
   invalid: [
     'Invalid geometry. The last valid preview is still shown.',
-    'Géométrie invalide. Le dernier aperçu valide reste affiché.',
+    'Le dessin ne peut pas être mis à jour.',
   ],
   error: ['Check the units and clearances.', 'Vérifie les unités et les distances.'],
   conflict: [
@@ -92,7 +92,7 @@ export const labels = {
     'Un lien de pièce contient ses dimensions dans le fragment de l’adresse. Réserve-le à ses destinataires. Ne joins aucun plan confidentiel aux demandes publiques GitHub.',
   ],
   exports: ['Choose a file', 'Choisir un fichier'],
-  json: ['Editable parameters for TalkCAD Lite', 'Paramètres modifiables dans TalkCAD Lite'],
+  json: ['Editable parameters for TalkCAD Lite', 'Dimensions à rouvrir dans TalkCAD Lite'],
   stl: ['Closed triangle mesh, coordinates in mm', 'Maillage fermé, coordonnées en mm'],
   svg: ['Full-size outlines without dimension marks', 'Contours à taille réelle sans annotations'],
   dxf: ['Millimeter drawing with true arcs and circles', 'Dessin en mm avec arcs et cercles exacts'],
@@ -107,7 +107,7 @@ export const labels = {
   fault: ['Unable to display this part.', 'Impossible d’afficher cette pièce.'],
   noHoles: ['No holes', 'Aucun trou'],
   metric: ['Profile area', 'Aire du profil'],
-  editing: ['Current revision', 'Révision courante'],
+  editing: ['Current revision', 'Version de la pièce'],
   demo: ['Try this prompt', 'Exemple de demande'],
   prompt: [
     'Design a flange 120 mm across with an 8 mm thickness, 40 mm bore and six 7 mm holes on a 94 mm pitch circle.',

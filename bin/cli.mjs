@@ -6,6 +6,7 @@ import { textFile } from '../src/profile.mjs';
 const help = `TalkCAD Lite · millimetres
   talkcad-lite                         Run the stdio MCP server
   talkcad-lite web [--port 7314]       Start a local 3D editor with optional MCP editing
+  talkcad-lite web --jev               Enable optional suggestions using your own Jev API key
   talkcad-lite http [--port 7314]      Start a stateless MCP endpoint on loopback
   talkcad-lite templates               Show defaults and valid input dimensions
   talkcad-lite inspect PART            Validate and measure a template or file
@@ -22,6 +23,7 @@ async function main() {
     allowPositionals: true,
     options: {
       help: { type: 'boolean' },
+      jev: { type: 'boolean' },
       set: { type: 'string', multiple: true },
       format: { type: 'string' },
       out: { type: 'string' },
@@ -29,13 +31,20 @@ async function main() {
     },
   });
   if (v.help || cmd === 'help') return console.log(help);
+  if (v.jev && cmd !== 'web') throw Error('Use web --jev.');
   if (rest.length) throw Error(help);
   if (['web', 'http', 'stdio'].includes(cmd)) {
-    if (id || Object.keys(v).some((k) => k !== 'port' || cmd === 'stdio')) throw Error(help);
+    if (id || Object.keys(v).some((k) => !['port', 'jev'].includes(k) || cmd === 'stdio')) throw Error(help);
     const { makeServer } = await import('../src/server.mjs');
     const { serve, stdio } = await import('../src/transport.mjs');
     if (cmd === 'stdio') return stdio(makeServer);
-    const session = cmd === 'web' ? (await import('../src/session.mjs')).createSession() : null;
+    let suggest = null;
+    if (v.jev) {
+      const { personalJev, readPersonalKey } = await import('../src/jev.mjs');
+      suggest = personalJev(await readPersonalKey());
+    }
+    const session =
+      cmd === 'web' ? (await import('../src/session.mjs')).createSession(undefined, suggest) : null;
     return serve(() => makeServer(session), Number(v.port ?? 7314), session?.editor);
   }
   if (cmd === 'templates') return console.log(JSON.stringify({ examples, fields }, null, 2));
@@ -48,8 +57,7 @@ async function main() {
     p[key] = Number(value);
   }
   const result = design(p);
-  if (cmd === 'inspect')
-    return console.log(JSON.stringify({ ...result, preview: previewLink(p) }, null, 2));
+  if (cmd === 'inspect') return console.log(JSON.stringify({ ...result, preview: previewLink(p) }, null, 2));
   const f = v.format ?? 'json';
   if (f === 'stl' && !v.out) throw Error('Use --out filename.stl for binary STL.');
   const bytes = f === 'stl' ? (await import('../src/mesh.mjs')).binarySTL(p) : textFile(p, f);

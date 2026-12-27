@@ -1,7 +1,7 @@
 import { App } from '@modelcontextprotocol/ext-apps';
 import { design, examples, fields, previewLink } from '../src/part.mjs';
 import { drawing } from '../src/drawing.mjs';
-const app = new App({ name: 'TalkCAD Lite', version: '1.0.0' });
+const app = new App({ name: 'TalkCAD Lite', version: '1.1.0' });
 const $ = (id) => document.getElementById(id);
 let part;
 const names = {

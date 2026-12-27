@@ -1,3 +1,4 @@
+import { attachJev, jevLabels } from './jev-ui.js';
 import { design, examples, fields, fromLink, previewLink } from './part.mjs';
 import { textFile } from './profile.mjs';
 import { binarySTL } from './mesh.mjs';
@@ -14,7 +15,7 @@ const escape = (x) =>
 const url = new URL(location.href);
 const swatches = { blue: '#7b9dbe', slate: '#52647a', silver: '#b7c1cc', amber: '#d58a57' };
 const fmt = (n) => Number(n.toFixed(3)).toLocaleString(lang, { maximumFractionDigits: 3 });
-const t = (key) => labels[key]?.[lang === 'fr' ? 1 : 0] || key;
+const t = (key) => (labels[key] || jevLabels[key])?.[lang === 'fr' ? 1 : 0] || key;
 let lang = (url.searchParams.get('lang') || navigator.language).startsWith('fr') ? 'fr' : 'en';
 let value = examples.plate,
   visible = value,
@@ -167,7 +168,7 @@ function buttons() {
   $('redo').disabled = !historyNext.length;
   $('valid').hidden = !valid;
   $('warning').hidden = valid;
-  for (const id of ['export', 'share', 'inspect']) $(id).disabled = !valid;
+  for (const id of ['export', 'share', 'inspect', 'jev']) $(id).disabled = !valid;
 }
 function draw(p) {
   const { part, metrics: m } = design(p);
@@ -176,10 +177,7 @@ function draw(p) {
   valid = true;
   $('part-name').textContent = t(part.kind);
   $('summary').textContent =
-    (part.kind === 'plate' ? m.width + ' × ' + m.height : 'Ø' + m.width) +
-    ' × ' +
-    part.thickness +
-    ' mm';
+    (part.kind === 'plate' ? m.width + ' × ' + m.height : 'Ø' + m.width) + ' × ' + part.thickness + ' mm';
   $('volume').textContent = fmt(m.volumeMm3 / 1000) + ' cm³';
   $('cuts').textContent = m.holes;
   $('gap').textContent = m.minGapMm == null ? '—' : fmt(m.minGapMm) + ' mm';
@@ -211,8 +209,7 @@ function apply(p, { record = true, local = false, keepFields = false } = {}) {
 }
 function edit(commit) {
   const p = { kind: value.kind };
-  for (const input of select('[data-k]'))
-    p[input.dataset.k] = input.value === '' ? NaN : Number(input.value);
+  for (const input of select('[data-k]')) p[input.dataset.k] = input.value === '' ? NaN : Number(input.value);
   try {
     if (commit) apply(design(p).part, { keepFields: true });
     else draw(p);
@@ -308,7 +305,7 @@ function modal(type) {
       `<p>${t('metric')} · ${fmt(metrics.areaMm2)} mm²</p>`;
     html += snippet(textFile(value, 'json'));
   } else if (type === 'mcpTitle') {
-    const github = 'github:RavioleLabs/talkcad-lite#v1.0.0';
+    const github = 'github:RavioleLabs/talkcad-lite#v1.1.0';
     const mcp = JSON.stringify(
       { mcpServers: { 'talkcad-lite': { command: 'npx', args: ['--yes', github] } } },
       null,
@@ -417,7 +414,32 @@ async function start() {
       $('input').value = '';
     }
   };
-  $('share').onclick = () => copy(previewLink(value));
+  $('share').onclick = () => {
+    if (online) return exportPart('json');
+    const url = new URL(location.href);
+    url.hash = '';
+    copy(previewLink(value, url.href));
+  };
+  if (online) {
+    $('share').title = t('json');
+    $('share').setAttribute('aria-label', t('json'));
+  }
+  attachJev({
+    key,
+    t,
+    fmt,
+    escape,
+    apply,
+    command: snippet('npx --yes github:RavioleLabs/talkcad-lite#v1.1.0 web --jev'),
+    settled: () => serial,
+    current: () => ({ version, value, valid, online }),
+    modal: (html) => {
+      $('modal-title').textContent = t('jev');
+      $('content').innerHTML = html;
+      $('dialog').showModal();
+      $('dialog').scrollTop = 0;
+    },
+  });
   $('export').onclick = () => modal('exports');
   $('inspect').onclick = () => modal('coords');
   $('assistant').onclick = () => modal('mcpTitle');

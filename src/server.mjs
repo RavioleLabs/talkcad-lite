@@ -44,7 +44,7 @@ function inspect(p) {
 }
 export function makeServer(session = null) {
   const server = new McpServer(
-    { name: 'talkcad-lite', version: '1.0.0' },
+    { name: 'talkcad-lite', version: '1.1.0' },
     {
       instructions:
         'Only simple planar parts. First use talkcad_templates, specify millimetres and confirm which optional holes to keep. Exports are returned as text. Use the local editor for STL.',

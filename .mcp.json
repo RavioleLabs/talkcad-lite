@@ -2,7 +2,7 @@
   "mcpServers": {
     "talkcad-lite": {
       "command": "npx",
-      "args": ["--yes", "github:RavioleLabs/talkcad-lite#v1.0.0"]
+      "args": ["--yes", "github:RavioleLabs/talkcad-lite#v1.1.0"]
     }
   }
 }

@@ -1,41 +1,39 @@
-name: Demande d’accès à TalkCAD / TalkCAD access request
-description: Demander une présentation ou un accès à la version complète de TalkCAD.
+name: Request access to TalkCAD
+description: Ask for a demo or an evaluation of the full edition.
 title: "[Access] TalkCAD"
 body:
   - type: markdown
     attributes:
       value: |
-        **Cette demande est publique.** Choisis uniquement des catégories générales. Ne donne ni coordonnées, ni nom de client, ni fichier de conception, ni secret.
-        **This request is public.** Use only the general categories below. Do not include contact details, client names, files or confidential information.
-
-        RavioleLabs examines requests individually. Submitting a request does not grant access or create a subscription.
+        **This request is public.** Use only the categories below. Keep contact details, client names, files and confidential information out of this form.
+        RavioleLabs reviews each request individually. The form does not grant access or create a subscription.
   - type: dropdown
     id: request
     attributes:
-      label: Demande / Request
+      label: What would you like to discuss?
       options:
-        - Présentation de TalkCAD / Product demo
-        - Évaluation individuelle / Individual evaluation
-        - Usage professionnel / Business use
-        - Intégration MCP / MCP integration
+        - Product demo
+        - Individual evaluation
+        - Business use
+        - MCP integration
     validations:
       required: true
   - type: dropdown
     id: goal
     attributes:
-      label: Besoin principal / Primary use
+      label: Primary use
       options:
-        - Modélisation de pièces / Part design
-        - Assemblages / Assemblies
-        - Échange de fichiers / File exchange
-        - Assistant de conception / Design assistant
-        - Enseignement / Education
+        - Part design
+        - Assemblies
+        - File exchange
+        - Design assistant
+        - Education
     validations:
       required: true
   - type: checkboxes
     id: public
     attributes:
-      label: Confidentialité / Privacy
+      label: Privacy
       options:
-        - label: Je comprends que la demande est publique. / I understand the request is public.
+        - label: I understand that this request is public.
           required: true
