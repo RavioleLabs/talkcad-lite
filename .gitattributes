@@ -1,9 +1,0 @@
-* text=auto eol=lf
-*.glb binary
-*.png binary
-*.jpg binary
-*.webp binary
-*.mp4 binary
-*.woff2 binary
-docs/main.js linguist-generated=true -whitespace
-src/panel.html linguist-generated=true -whitespace

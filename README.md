@@ -1,122 +1,88 @@
-# TalkCAD Lite
+# TalkCAD MCP
 
-[**Design a part**](https://raviolelabs.github.io/talkcad-lite/) · [Request the full edition](https://github.com/RavioleLabs/talkcad-lite/issues/new?template=access.yml) · [Français](FR.md) · [Example inputs](examples)
+**Your own Claude or Codex does CAD.** Say the part, watch it being built in your browser, get its dimensioned drawing, export STEP or STL.
 
-A small parametric part editor for mounting plates, circular flanges and spacers. Inspect the part in 3D, check hole locations in a dimensioned plan and export a drawing or mesh. Runs in a browser or on localhost. Manual editing, exports and MCP work without an API key. Optional Jev suggestions use your own TypeSafe key.
+[TalkCAD](https://talkcad.raviolelabs.com) is a parametric CAD on the web, free for now, with no AI of its own. This is the open-source MCP server that connects yours to it. You run it on your own computer, and the files it exports are saved there.
 
-- **3 templates** with rounded corners, a center bore, symmetrical plate holes and bolt circles.
-- **5 exports** including an editable JSON format, a parametric TalkCAD document, SVG, DXF and binary STL.
-- **MCP** with an interactive sketch, local command line tools and an optional shared editor.
-- **Local calculations** for area, volume, surface area and the smallest distance between cuts or the outer edge. No model provider is involved.
+![TalkCAD: a motor bracket built from one sentence](docs/part.png)
 
-![Edit an eight-hole flange in TalkCAD Lite](docs/editor.png)
+## The short way, without this repository
 
-## Quick start
+Most people do not need to install anything.
 
-The [web app](https://raviolelabs.github.io/talkcad-lite/) runs entirely in your tab. Click a template, enter dimensions in mm, drag to rotate, switch to **Plan**, then export. To continue editing another day, save **JSON · Lite**. The share button copies a URL containing the part parameters in its fragment. Share it only with intended recipients.
+1. Open [talkcad.raviolelabs.com](https://talkcad.raviolelabs.com) and click **Open TalkCAD**. No account needed.
+2. Click **Connect your AI** and copy your address.
+3. Paste it once:
+   - **Claude**, on the web or in the app: Customize, Connectors, Add custom connector.
+   - **Codex**, in the app: Settings, MCP servers, Add server, Streamable HTTP.
+4. Ask for a part in your chat: `In TalkCAD, make an L bracket for a NEMA 17 motor`.
 
-For the local version, install Node.js 22+, npm and Git.
+## Run it on your own computer
 
-```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 web
-```
+Use this server instead when you want exports saved straight into your project, when your AI only takes local MCP servers, or when you want to read and change what it does.
 
-Open the address printed in the terminal. The editor keeps a single part in memory. Ctrl+C ends the session. No background service is installed.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and your TalkCAD address (step 2 above). Replace `YOUR_ADDRESS` with it.
 
-## Optional Jev suggestions
-
-The hosted editor includes a fixed example. To try your own request, start the local editor with Node.js 22+, npm and Git.
+Claude Code:
 
 ```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 web --jev
+claude mcp add talkcad -s user -- uvx --from git+https://github.com/RavioleLabs/talkcad-lite talkcad-mcp YOUR_ADDRESS
 ```
 
-Enter **your own TypeSafe API key** at the hidden terminal prompt. Open the printed local URL and click **Describe a part with Jev**. Try “A 96 mm flange with 8 mounting holes of 8 mm and a thickness of 10 mm.” Check every proposed dimension, including retained values and defaults, before applying it. Enter measurements in millimetres using digits.
+Codex:
 
-- Jev is off by default. You can also supply `TALKCAD_LITE_JEV_KEY` to the local process only. Keep keys out of project files, command arguments, screenshots, issue reports and MCP configuration.
-- On submission, the local server passes your description and the current shape name to TypeSafe. Your account may incur charges. Avoid confidential details. The key stays in server memory and is used only to authenticate with TypeSafe.
-- Suggestions use the supplied numbers and local geometry checks. Ambiguous or invalid input can be rejected. Nothing is applied automatically. Use Ctrl+C to end the session.
-- The automated integration tests use simulated provider responses. They require no paid calls. The browser demo and MCP tools do not call Jev.
+```sh
+codex mcp add talkcad -- uvx --from git+https://github.com/RavioleLabs/talkcad-lite talkcad-mcp YOUR_ADDRESS
+```
 
-## MCP
-
-### Design a separate part
-
-Add the following entry to the existing MCP configuration of a client with stdio support.
+Claude Desktop, and other clients that take a JSON configuration:
 
 ```json
 {
   "mcpServers": {
-    "talkcad-lite": {
-      "command": "npx",
-      "args": ["--yes", "github:RavioleLabs/talkcad-lite#v1.1.1"]
+    "talkcad": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/RavioleLabs/talkcad-lite", "talkcad-mcp", "YOUR_ADDRESS"]
     }
   }
 }
 ```
 
-In a TOML-based Codex configuration, the equivalent is:
+The address is the key to your space: whoever has it can open and change your parts. Keep it out of files you share.
 
-```toml
-[mcp_servers.talkcad_lite]
-command = "npx"
-args = ["--yes", "github:RavioleLabs/talkcad-lite#v1.1.1"]
-```
+## Working together
 
-> Design a flange 120 mm across, 8 mm thick, with a 40 mm center bore and six 7 mm holes on a 94 mm pitch circle. Show the plan and list the hole coordinates.
+- **From your chat:** `In TalkCAD, on part Q4M2: add four M6 holes at the corners`. Every part shows its code at the top of the page. Without a code, your AI takes the part on your screen.
+- **From the page:** say `Work with me in TalkCAD`, then write under the part. Your AI listens, builds in front of you and answers there.
 
-`talkcad_templates` describes the fields and defaults. `talkcad_design` validates one part and returns the dimensions, cuts, analytic measurements and an editable 3D link. Compatible MCP Apps hosts display an interactive plan. Changes in that preview stay within the panel until you open the resulting part. `talkcad_export` returns SVG, DXF or JSON **as text**. Use the browser or CLI for binary STL.
+You can change anything by hand at the same time. Your AI sees what you did.
 
-### Work on the same part
+![The dimensioned drawing of the same part](docs/drawing.png)
 
-1. Run the `web` command above. Open `http://127.0.0.1:7314/`.
-2. In **MCP**, enable sharing. Connect a Streamable HTTP client directly to `http://127.0.0.1:7314/mcp`.
-3. Ask the assistant to call `talkcad_current`, change a dimension and call `talkcad_apply` with the complete updated part and the exact version it just read.
-4. Review the change in the editor. Undo it if needed. Disable sharing to block further reads and writes to the shared part.
+## Tools
 
-This is an opt-in, single-user loopback session. Any local client with access to the listener can read and replace the active part while sharing is on. A stale revision is rejected. Do not expose the port to a network. The public website runs independently. Use `http` in place of `web` for a stateless MCP endpoint without the editor. Both accept `--port`.
-
-## CLI
-
-```sh
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 inspect flange --set holes=8
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export plate --set width=140 --format dxf --out plate.dxf
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export spacer --format stl --out spacer.stl
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export plate --format json --out plate.json
-npx --yes github:RavioleLabs/talkcad-lite#v1.1.1 export plate.json --format talkcad --out plate.talkcad.json
-```
-
-A template name or Lite JSON file supplies the input. Existing files are never overwritten. The default plate has a center bore and four mounting holes. Set `bore=0` and `holes=0` for a blank plate.
-
-## Geometry and limits
-
-| Field | Convention |
+| Tool | What it does |
 | --- | --- |
-| `width`, `height` or `diameter` | Outside dimensions, 1 to 1,000 mm |
-| `thickness` | Extrusion along +Z, 0.1 to 500 mm |
-| `bore` | Center diameter. Zero omits the cut |
-| `holes` | 0, 2 or 4 plate mounting holes, or 3 to 24 equally spaced flange holes starting at +X |
-| `inset` | Plate edge to hole center. Two holes sit on the horizontal centerline |
-| `holeDiameter`, `pitchDiameter` | Drill diameter and flange pitch circle diameter |
-| `corner` | Outer corner radius of the plate |
+| `cad_active`, `cad_open`, `cad_list` | The part on your screen, the page, the parts and their codes |
+| `cad_listen`, `cad_reply`, `cad_ask` | What you write in the page, its answer, a question with buttons |
+| `cad_guide`, `cad_create`, `cad_apply` | The manual, a new part, changes (all or nothing, with a report) |
+| `cad_describe`, `cad_render`, `cad_measure`, `cad_face_info`, `cad_selection`, `cad_point` | Read the part, look at it, measure it, see what you selected, point at a face |
+| `cad_drawing`, `cad_drawing_edit` | Read and lay out the drawing |
+| `cad_export` | STEP, STL or the drawing as SVG, saved on your computer |
+| `cad_attachment` | The sketches, photos and PDFs you attached in the page |
+| `cad_history`, `cad_undo`, `cad_redo`, `cad_get_document` | Past changes and the part's document |
 
-Dimensions allow three decimal places. The profile origin is centered on XY. The geometry validator enforces a 0.05 mm separation between cuts and boundaries. This is a geometric tolerance only. It does not assess strength, fit, loads, material or manufacturability. Check all dimensions and process constraints before use.
+Review every part and drawing before you make it. TalkCAD checks what the drawing says about the shape, not strength, material or how the part will be made.
 
-SVG and DXF preserve analytic circles and arcs. STL approximates curved walls with triangles. Set your importer to mm. Preview color is cosmetic. **JSON · TalkCAD** contains a single parametric sketch and extrusion for the full edition. **JSON · Lite** is the format accepted by this editor.
+## What is open, and what is not
+
+This MCP server is open source, under the [MIT license](LICENSE). The CAD itself (geometry, drawings, the page) runs at talkcad.raviolelabs.com and is not in this repository. Your parts are kept there, in a space only your address opens.
+
+The local plate, flange and spacer editor that used to live here stays available at the [v1.1.1 tag](https://github.com/RavioleLabs/talkcad-lite/tree/v1.1.1).
 
 ## Development
 
 ```sh
-npm ci
-npm test
-npm run build
-node bin/cli.mjs web
+git clone https://github.com/RavioleLabs/talkcad-lite && cd talkcad-lite
+uv run python -m unittest discover -s tests
 ```
-
-[`src/part.mjs`](src/part.mjs) implements parameter validation and analytic measurements. [`src/profile.mjs`](src/profile.mjs) provides exact drawing exporters and tessellation. [`src/mesh.mjs`](src/mesh.mjs) builds indexed geometry and STL. Tests verify manifold edges, normals, volumes, invalid inputs, stale writes and MCP round trips. The browser build and MCP panel are included for direct use.
-
-## Full edition
-
-[Request a demo, evaluation or business discussion](https://github.com/RavioleLabs/talkcad-lite/issues/new?template=access.yml). Requests are public. Use the categories provided and keep designs, client names, account details and private contact information out of issues. Access is reviewed individually.
-
-**MIT** applies to TalkCAD Lite, including commercial use of this code. The full TalkCAD product, services and brand are separate. [Panel notices](NOTICES.txt) · [Viewer and font notices](docs/NOTICES.txt).
