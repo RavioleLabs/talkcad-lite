@@ -8,6 +8,7 @@ session already works on, else on the one open in the page. Exports are saved on
 import functools
 import inspect
 import io
+import http.client
 import json
 import os
 import re
@@ -21,6 +22,7 @@ import uuid
 import webbrowser
 
 from mcp.server.mcpserver import Context, Image, MCPServer
+from mcp.types import Icon
 from mcp.server.mcpserver.exceptions import ToolError
 
 __version__ = "3.0.0"
@@ -29,7 +31,9 @@ ME = uuid.uuid4().hex[:12]            # this AI session, for the page
 STATE = {"part": None, "client": ""}  # the part it works on, the name of the program it runs in
 SITE, KEY = "", ""
 
-mcp = MCPServer("talkcad", version=__version__, instructions=(
+mcp = MCPServer("talkcad", title="TalkCAD", description="CAD with your own AI: parts, dimensioned drawings, STEP and STL.", website_url="https://talkcad.raviolelabs.com",
+                icons=[Icon(src="https://talkcad.raviolelabs.com/a/mark.png", mime_type="image/png", sizes=["256x256"]), Icon(src="https://talkcad.raviolelabs.com/a/mark.svg", mime_type="image/svg+xml", sizes=["any"])],
+                version=__version__, instructions=(
     "TalkCAD is a parametric CAD in the human's browser: you and the human work on the same part, live. "
     "Every part has a short code such as K7F2: when the human gives one, pass it as `part`. Without a code, they mean the "
     "part open in their page: call cad_active at the start of each new request, it says which one, what they selected and "
@@ -49,6 +53,10 @@ def address(text):
     return m.groups()
 
 
+class Away(ToolError):
+    """No answer from the site, for now."""
+
+
 def _call(method, path, body=None, raw=False, timeout=120):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(SITE + path, data=data, method=method, headers={
@@ -62,9 +70,9 @@ def _call(method, path, body=None, raw=False, timeout=120):
             msg = json.loads(e.read()).get("error")
         except ValueError:
             msg = str(e)
-        raise ToolError(msg)
-    except OSError as e:
-        raise ToolError(f"TalkCAD does not answer at {SITE}: {getattr(e, 'reason', e)}")
+        raise (Away if e.code in (502, 503, 504, 520, 521, 522, 523, 524, 530) else ToolError)(msg)
+    except (OSError, http.client.HTTPException) as e:
+        raise Away(f"TalkCAD does not answer at {SITE}: {getattr(e, 'reason', e)}")
 
 
 def _link(what, **body):
@@ -158,7 +166,7 @@ def cad_active(ctx: Context) -> str:
         return _json({"part": None, "parts": front["parts"], "page": front["url"],
                       "next": "No part is on screen. cad_create makes one, cad_open shows the page."})
     STATE["part"] = front["part"]
-    desc = _call("GET", _doc(front["part"]) + "/describe")
+    desc = _call("GET", _doc(front["part"]) + "/describe?brief=1")
     sel = _call("GET", _doc(front["part"]) + "/selection")["selection"]
     return _json({"part": front["part"], "code": front["code"], "page": front["url"], "page_open": front["pages"] > 0, "selection": sel, **desc})
 
@@ -178,16 +186,24 @@ def cad_open(ctx: Context, part: str = "") -> str:
 
 
 @mcp.tool()
-async def cad_listen(ctx: Context, part: str = "", wait_seconds: int = 600) -> str:
+async def cad_listen(ctx: Context, part: str = "", wait_seconds: int = 50) -> str:
     """Wait for what the human writes in the TalkCAD page, and get it. Without `part`, on any part: the answer
     says which one. Do what they ask with the other tools, answer with cad_reply, then call cad_listen again. When
     nothing came in wait_seconds, call it again to keep listening, unless the human told you to stop."""
     import anyio
     _who(ctx)
     ref = (await anyio.to_thread.run_sync(lambda: _call("GET", "/api/resolve?ref=" + _q(part))))["part"] if part else None
-    end = time.time() + max(5, min(wait_seconds, 3600))
+    end, lost = time.time() + max(5, min(wait_seconds, 3600)), 0
     while time.time() < end:
-        got = await anyio.to_thread.run_sync(lambda: _link("listen", part=ref, wait=min(20, max(1, end - time.time()))))
+        try:
+            got = await anyio.to_thread.run_sync(lambda: _link("listen", part=ref, wait=min(20, max(1, end - time.time()))))
+            lost = 0
+        except Away:  # the site was just updated, or the line was cut: nothing is lost, the message waits there
+            lost += 1
+            if lost > 5:
+                raise
+            await anyio.sleep(3)
+            continue
         if got.get("message"):
             STATE["part"] = got["part"]
             files = got.pop("attachments") or []
@@ -197,7 +213,7 @@ async def cad_listen(ctx: Context, part: str = "", wait_seconds: int = 600) -> s
             if got.get("looking_at") == "plan":
                 got["looking_at"] = ("the 2D drawing of this part: read it with cad_drawing, change its dimensions, tolerances and sections with "
                                      "cad_apply (add_dim, set_tolerance...) and cad_drawing_edit")
-            desc = await anyio.to_thread.run_sync(lambda: _call("GET", _doc(got["part"]) + "/describe"))
+            desc = await anyio.to_thread.run_sync(lambda: _call("GET", _doc(got["part"]) + "/describe?brief=1"))
             return _json({**{k: v for k, v in got.items() if v}, "the_part_now": desc, "then": "cad_reply, then cad_listen again"})
         await ctx.report_progress(time.time(), None, "listening")
     return _json({"message": None, "next": "Nothing yet. Call cad_listen again to keep listening."})
@@ -276,8 +292,8 @@ def cad_create(ctx: Context, name: str, description: str = "", document: dict | 
 @tool
 def cad_describe(*, part: str = "") -> str:
     """Everything about a part: params (raw and resolved), per-feature status with errors and hints,
-    mass, volume, bounding box, and every face name with its type."""
-    return _json(_call("GET", _doc(part) + "/describe"))
+    mass, volume, bounding box, and what every face is, like: bore Ø42 along Y, y -10 to 15."""
+    return _json(_call("GET", _doc(part) + "/describe?brief=1"))
 
 
 @tool
@@ -288,21 +304,23 @@ def cad_get_document(*, part: str = "") -> str:
 
 @tool
 def cad_apply(ops: list[dict], message: str = "", dry_run: bool = False, base_rev: int | None = None, *, part: str = "") -> str:
-    """Apply operations atomically (all or nothing), rebuild, and return the report: per-feature
-    status, errors with hints, features this change broke or fixed, mass and bounding box.
+    """Apply operations atomically (all or nothing), rebuild, and return the report: the features you
+    touched or that came out different, what each of their faces is (diameter, axis, where it starts and ends), errors with
+    hints, features this change broke or fixed, mass and bounding box. cad_describe gives the whole part.
     ops: [{"op": "add_feature", "feature": {...}}, {"op": "set_param", "name": "T", "value": 8}, ...]
     (see cad_guide('operations')). The human sees each call build in front of them: a few features per call, in the
     order one would make the part. dry_run: rebuild and report without saving. base_rev: refuse if the human changed
     the part since that revision."""
-    return _json(_call("POST", _doc(part) + "/ops", {"ops": ops, "author": AUTHOR, "message": message or None, "dry_run": dry_run, "base_rev": base_rev}))
+    return _json(_call("POST", _doc(part) + "/ops", {"ops": ops, "author": AUTHOR, "message": message or None, "dry_run": dry_run, "base_rev": base_rev, "brief": True}))
 
 
 @tool
-def cad_render(view: str = "iso", labels: str = "all", highlight: str = "", width: int = 900, height: int = 700, *, part: str = ""):
+def cad_render(view: str = "iso", labels: str = "all", highlight: str = "", section: str = "", width: int = 900, height: int = 700, *, part: str = ""):
     """Look at the part. view: iso, iso_back, iso_below, front, back, right, left, top, bottom, or
     '{"azimuth": -30, "elevation": 20}'. labels: 'all', '' for none, or references like 'holes,boss'
-    to name only those faces on the image. highlight: references drawn in orange."""
-    q = urllib.parse.urlencode({"view": view, "labels": labels, "highlight": highlight, "w": width, "h": height})
+    to name only those faces on the image. highlight: references drawn in orange. section: cut the part open to see inside,
+    'Y' (through its middle), 'Y=0' or 'X=12.5'; the half in front of the eye is removed and the cut drawn in orange."""
+    q = urllib.parse.urlencode({"view": view, "labels": labels, "highlight": highlight, "section": section, "w": width, "h": height})
     png, headers = _call("GET", _doc(part) + f"/render?{q}", raw=True)
     extra = f"  human_changes: {headers['X-Human-Changes']}" if headers.get("X-Human-Changes") else ""
     return [Image(data=png, format="png"), f"labeled faces: {headers.get('X-Labels', '[]')}{extra}"]

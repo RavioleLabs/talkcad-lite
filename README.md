@@ -10,18 +10,20 @@
 
 Most people do not need to install anything.
 
-1. Open [talkcad.raviolelabs.com](https://talkcad.raviolelabs.com) and click **Open TalkCAD**. No account needed.
-2. Click **Connect your AI** and copy your address.
-3. Paste it once:
-   - **Claude**, on the web or in the app: Customize, Connectors, Add custom connector.
-   - **Codex**, in the app: Settings, MCP servers, Add server, Streamable HTTP.
-4. Ask for a part in your chat: `In TalkCAD, make an L bracket for a NEMA 17 motor`.
+The address is the same for everybody: `https://talkcad.raviolelabs.com/mcp`
+
+- **Claude**, on the web or in the app: Customize, Connectors, + Add, Add custom connector, paste the address.
+- **Codex**, in the app: Settings, MCP servers, Add server, Streamable HTTP, paste the address, then Authenticate.
+- **Claude Code**: `claude mcp add --transport http -s user talkcad https://talkcad.raviolelabs.com/mcp`, then `claude mcp login talkcad`
+- **Codex CLI**: `codex mcp add talkcad --url https://talkcad.raviolelabs.com/mcp`
+
+A TalkCAD page opens: create your account, or sign in, and accept. Then ask for a part in your chat: `In TalkCAD, make an L bracket for a NEMA 17 motor`. [Every step, with pictures](https://talkcad.raviolelabs.com/connect).
 
 ## Run it on your own computer
 
 Use this server instead when you want exports saved straight into your project, when your AI only takes local MCP servers, or when you want to read and change what it does.
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and your TalkCAD address (step 2 above). Replace `YOUR_ADDRESS` with it.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and your personal TalkCAD address: sign in to TalkCAD, click **Connect your AI**, then **Other**. Replace `YOUR_ADDRESS` with it.
 
 Claude Code:
 
