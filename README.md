@@ -2,7 +2,7 @@
 
 **Your own Claude or Codex does CAD.** Say the part, watch it being built in your browser, get its dimensioned drawing, export STEP or STL.
 
-[TalkCAD](https://talkcad.raviolelabs.com) is a parametric CAD on the web, free for now, with no AI of its own. This is the open-source MCP server that connects yours to it. You run it on your own computer, and the files it exports are saved there.
+[TalkCAD](https://talkcad.raviolelabs.com) is a parametric CAD on the web, free for public parts, with no AI of its own. This is the open-source MCP server that connects yours to it. You run it on your own computer, and the files it exports are saved there.
 
 ![TalkCAD: a motor bracket built from one sentence](docs/part.png)
 
@@ -76,7 +76,7 @@ Review every part and drawing before you make it. TalkCAD checks what the drawin
 
 ## What is open, and what is not
 
-This MCP server is open source, under the [MIT license](LICENSE). The CAD itself (geometry, drawings, the page) runs at talkcad.raviolelabs.com and is not in this repository. Your parts are kept there, in a space only your address opens.
+This MCP server is open source, under the [MIT license](LICENSE). The CAD itself (geometry, drawings, the page) runs at talkcad.raviolelabs.com and is not in this repository. Parts made for free are public, under CC BY 4.0. Private parts are a paid option.
 
 The local plate, flange and spacer editor that used to live here stays available at the [v1.1.1 tag](https://github.com/RavioleLabs/talkcad-lite/tree/v1.1.1).
 
